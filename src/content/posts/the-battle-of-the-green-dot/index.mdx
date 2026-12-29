@@ -2,7 +2,7 @@
 title: The Battle of the Green Dot
 description: I turned webcam into a smart Teams presence detector using Swift, Apple Vision, and MS Graph API to keep my status in accurate
 publishedAt: 2026-10-29T15:32:22Z
-cover: https://cdn.hashnode.com/uploads/covers/6409d4783e0c5ff6cf7f7de0/150c0e6f-03d4-4ffd-a1ee-341577ba2b8f.png
+cover: ./cover.png
 series: bezoned
 tags: [microsoft-teams, apple-vision, apple, remote-work, swift]
 ---
@@ -105,7 +105,7 @@ ffmpeg -f avfoundation \
 
 And voila! That's me.
 
-![](https://cdn.hashnode.com/uploads/covers/6409d4783e0c5ff6cf7f7de0/32dc8962-6fb5-4a84-a0e1-c47971b33d8b.jpg)
+![](./image-1.jpg)
 
 As I've said - it's a terrible webcam. On the other hand, you can clearly tell there is someone in the picture 😀 It should be more than enough for this use case.
 
@@ -125,7 +125,7 @@ YES
 
 To make sure the model wasn't just answering "YES" to everything, I tried another picture. This time of an empty chair.
 
-![](https://cdn.hashnode.com/uploads/covers/6409d4783e0c5ff6cf7f7de0/9474bd16-a56a-4bd6-b8ac-fa52bbab892b.jpg)
+![](./image-2.jpg)
 
 And the response?
 
@@ -191,7 +191,7 @@ The first run was extremely slow, probably because Swift had to compile it. But 
 
 I also tried getting the detected person's bounding box and drawing a rectangle around them. The code got a bit longer, so I'll spare you the details. The result:
 
-![](https://cdn.hashnode.com/uploads/covers/6409d4783e0c5ff6cf7f7de0/215a3890-2c05-4150-b8d5-9598e5673d36.jpg)
+![](./image-3.jpg)
 
 ## Step 4 - Getting Microsoft Teams to cooperate
 
@@ -201,7 +201,7 @@ Before getting too excited about detecting people with my webcam, I first checke
 
 If you've ever tried to address this issue yourself, you've probably come across *mouse jigglers*. They try to mimic user activity with more or less realistic mouse movement tricking MS Teams into thinking someone is actively using the computer.
 
-![](https://cdn.hashnode.com/uploads/covers/6409d4783e0c5ff6cf7f7de0/b575fc91-31b2-46eb-8144-bbcb89cbc41b.png)
+![](./image-4.png)
 
 I wasn't particularly interested in moving my mouse around or pressing random keys just to keep Teams happy.
 
@@ -211,7 +211,7 @@ Conveniently, we already have a desktop app that can update a user's Teams prese
 
 As of now, [BeZoned Sidebar](https://bezoned.com/bezoned-sidebar-app?utm_source=malja&utm_source=blog&utm_campaign=presence_detector) requires the user to click the Presence menu and set it manually.
 
-![](https://cdn.hashnode.com/uploads/covers/6409d4783e0c5ff6cf7f7de0/76ec3ea6-c35c-44bf-840f-b90d380fd4fc.png)
+![](./image-5.png)
 
 I could extend the Sidebar app to have this "presence detection" functionality baked in, or publish an API to other desktop apps. So anyone could extend the Sidebar functionality.
 
@@ -235,7 +235,7 @@ A deeper integration with Keychain to preserve credentials is a problem for futu
 
 To avoid constantly switching between Available and Away, I settled on a simple *state machine*:
 
-![](https://cdn.hashnode.com/uploads/covers/6409d4783e0c5ff6cf7f7de0/d4e3830b-7c45-45f2-9a3a-63bf658e58b5.png)
+![](./image-6.png)
 
 In short, the script requires two consecutive detections of the same result to set the status to Away or Available in Teams.
 
