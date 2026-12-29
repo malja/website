@@ -4,7 +4,7 @@ import { defineConfig } from 'cf/config';
 export default defineConfig({
   worker: {
     // Must match the Worker name in the Cloudflare dashboard.
-    name: 'malja-website',
+    name: 'website-malja-dev',
     compatibilityDate: '2026-12-01',
     assets: {
       // Serves webmcp.html at /webmcp and redirects /webmcp/ and /webmcp.html to it.

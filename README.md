@@ -77,7 +77,7 @@ Build settings in the Cloudflare dashboard:
 
 | Setting | Value |
 | --- | --- |
-| Worker name | `malja-website` |
+| Worker name | `website-malja-dev` |
 | Production branch | `main` |
 | Build command | `npm run check && npm run build` |
 | Deploy command | `npx cf deploy ./dist` |
