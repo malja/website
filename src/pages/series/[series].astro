@@ -1,0 +1,26 @@
+---
+import PostList from '@/components/PostList.astro';
+import Base from '@/layouts/Base.astro';
+import { getPosts } from '@/lib/posts';
+import { SERIES } from '@/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return Object.entries(SERIES).map(([slug, series]) => ({
+    params: { series: slug },
+    props: { ...series, posts: posts.filter(({ data }) => data.series === slug) },
+  }));
+}
+const { name, description, posts } = Astro.props;
+---
+
+<Base title={name} description={description[0]}>
+  <div class="wrap">
+    <div class="page-head">
+      <p>Series</p>
+      <h1 class="page-title">{name}</h1>
+      {description.map((text) => <p>{text}</p>)}
+    </div>
+    <PostList {posts} />
+  </div>
+</Base>

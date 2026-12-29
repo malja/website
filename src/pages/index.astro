@@ -1,0 +1,65 @@
+---
+import Cover from '@/components/Cover.astro';
+import PostList from '@/components/PostList.astro';
+import Base from '@/layouts/Base.astro';
+import { coverUrl, formatDate, getPosts, readingTime } from '@/lib/posts';
+import { AUTHOR, SITE } from '@/site';
+
+const posts = await getPosts();
+const [latest, ...rest] = posts;
+---
+
+<Base image={coverUrl(latest)}>
+  <div class="wrap">
+    <h1 class="sr">{SITE.name}</h1>
+    <a class="latest" href={`/${latest.id}`}>
+      <Cover post={latest} eager />
+      <small>{formatDate(latest.data.publishedAt)} · {readingTime(latest)} min read</small>
+      <h2>{latest.data.title}</h2>
+      <p>{latest.data.subtitle ?? latest.data.description}</p>
+    </a>
+    <PostList posts={rest} />
+    <section class="panel">
+      <h2>{SITE.name}</h2>
+      {SITE.about.map((text) => <p>{text}</p>)}
+      <ul class="links">
+        {AUTHOR.links.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .sr {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .latest {
+    display: block;
+    margin-bottom: 2.5rem;
+    text-decoration: none;
+  }
+  .latest small {
+    display: block;
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .latest h2 {
+    margin: 0.35rem 0;
+    font-size: clamp(1.6rem, 5vw, 2.25rem);
+    line-height: 1.2;
+  }
+  .latest:hover h2 {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .latest p {
+    max-width: 65ch;
+    margin: 0;
+    color: var(--muted);
+  }
+  .panel {
+    margin-top: 1.5rem;
+  }
+</style>

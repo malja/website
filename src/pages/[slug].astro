@@ -1,0 +1,146 @@
+---
+import { render } from 'astro:content';
+import Callout from '@/components/Callout.astro';
+import Cover from '@/components/Cover.astro';
+import Demo from '@/components/Demo.astro';
+import Embed from '@/components/Embed.astro';
+import PostList from '@/components/PostList.astro';
+import Base from '@/layouts/Base.astro';
+import { coverUrl, formatDate, getPosts, readingTime } from '@/lib/posts';
+import { AUTHOR, SERIES, tagUrl } from '@/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, more: posts.filter(({ id }) => id !== post.id).slice(0, 4) },
+  }));
+}
+
+const { post, more } = Astro.props;
+const { title, subtitle, seoTitle, description, publishedAt, updatedAt, series, tags } = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter(({ depth }) => depth <= 3);
+const topLevel = Math.min(...toc.map(({ depth }) => depth));
+---
+
+<Base title={seoTitle ?? title} {description} image={coverUrl(post)} {publishedAt} {updatedAt}>
+  <article>
+    <div class="narrow head">
+      <h1 class="page-title">{title}</h1>
+      {subtitle && <p class="subtitle">{subtitle}</p>}
+      <p class="meta">
+        {AUTHOR.name} · {updatedAt ? 'Updated' : 'Published'}{' '}
+        <time datetime={(updatedAt ?? publishedAt).toISOString()}>
+          {formatDate(updatedAt ?? publishedAt, 'long')}
+        </time>{' '}
+        · {readingTime(post)} min read · <a href={`/${post.id}.md`}>Markdown</a>
+      </p>
+      {
+        series && (
+          <p class="meta">
+            Part of series <a href={`/series/${series}`}>{SERIES[series].name}</a>
+          </p>
+        )
+      }
+    </div>
+    <div class="wrap"><Cover {post} eager /></div>
+    <div class="narrow">
+      {
+        toc.length > 2 && (
+          <details>
+            <summary>Contents</summary>
+            <ol>
+              {toc.map(({ slug, text, depth }) => (
+                <li style={`padding-left: ${(depth - topLevel) * 1.1}rem`}>
+                  <a href={`#${slug}`}>{text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+      <div class="prose">
+        {/* These components work in every article without an import. */}
+        <Content components={{ Callout, Demo, Embed }} />
+      </div>
+      {
+        tags.length > 0 && (
+          <ul class="links">
+            {tags.map((tag) => (
+              <li>
+                <a href={tagUrl(tag)}>#{tag}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <section class="panel">
+        <h2>About the author</h2>
+        <p><strong>{AUTHOR.name}</strong></p>
+        {AUTHOR.bio.map((text) => <p>{text}</p>)}
+      </section>
+    </div>
+  </article>
+  <section class="wrap more">
+    <h2>More from this blog</h2>
+    <PostList posts={more} />
+  </section>
+</Base>
+
+<style>
+  .head {
+    margin-bottom: 2rem;
+  }
+  .subtitle {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 1.2rem;
+  }
+  .meta {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.925rem;
+  }
+  .meta a {
+    color: var(--text);
+  }
+  details {
+    margin-top: 2rem;
+    padding: 0.8rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+  details ol {
+    margin: 0.75rem 0 0.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  details li {
+    margin-top: 0.35rem;
+  }
+  details a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  details a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .prose {
+    margin-top: 2.5rem;
+  }
+  .links {
+    margin-top: 3rem;
+  }
+  .panel {
+    margin-top: 2.5rem;
+  }
+  .more {
+    margin-top: 4rem;
+  }
+</style>

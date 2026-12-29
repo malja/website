@@ -1,0 +1,38 @@
+---
+/** Frame for interactive examples and animations inside an article. */
+interface Props {
+  title: string;
+  caption?: string;
+}
+const { title, caption } = Astro.props;
+---
+
+<figure class="demo">
+  <div class="head">{title}</div>
+  <div class="stage"><slot /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .demo {
+    margin: 2rem 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .head {
+    padding: 0.6rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .stage {
+    padding: 1.5rem 1.25rem;
+  }
+  figcaption {
+    padding: 0 1.25rem 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+</style>

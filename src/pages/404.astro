@@ -1,0 +1,11 @@
+---
+import Base from '@/layouts/Base.astro';
+import { SITE } from '@/site';
+---
+
+<Base title={`Page not found - ${SITE.name}`}>
+  <div class="wrap page-head">
+    <h1 class="page-title">Page not found</h1>
+    <p>There is nothing at this address. <a href="/archive">Browse all articles</a></p>
+  </div>
+</Base>

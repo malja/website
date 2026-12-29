@@ -1,0 +1,52 @@
+---
+import Base from '@/layouts/Base.astro';
+import { formatDate, getPosts } from '@/lib/posts';
+import { SITE } from '@/site';
+
+const posts = await getPosts();
+---
+
+<Base title={`Archive - ${SITE.name}`}>
+  <div class="wrap">
+    <div class="page-head">
+      <h1 class="page-title">Archive</h1>
+      <p>{posts.length} posts published so far</p>
+    </div>
+    <ul>
+      {
+        posts.map(({ id, data }) => (
+          <li>
+            <time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time>
+            <a href={`/${id}`}>{data.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 2rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--line);
+  }
+  time {
+    width: 8rem;
+    color: var(--muted);
+  }
+  a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+</style>

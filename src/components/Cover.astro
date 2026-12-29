@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import type { Post } from '@/lib/posts';
+
+interface Props {
+  post: Post;
+  /** Layout width in px, used to pick image sizes. */
+  width?: number;
+  eager?: boolean;
+}
+const { post, width = 960, eager = false } = Astro.props;
+const { cover } = post.data;
+const loading = eager ? 'eager' : 'lazy';
+---
+
+{
+  cover && (
+    <div class="cover">
+      {typeof cover === 'string' ? (
+        <img src={cover} alt="" loading={loading} decoding="async" />
+      ) : (
+        <Image
+          src={cover}
+          alt=""
+          loading={loading}
+          widths={[width, width * 2].filter((w) => w <= cover.width)}
+          sizes={`(max-width: ${width}px) 100vw, ${width}px`}
+        />
+      )}
+    </div>
+  )
+}
+
+<style>
+  .cover {
+    aspect-ratio: 40 / 21;
+    border: 1px solid var(--line);
+    border-radius: var(--cover-radius, 20px);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

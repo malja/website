@@ -1,0 +1,17 @@
+---
+title: Interactive article demo
+description: A draft that shows how to put interactive examples and animations into an article. Visible in npm run dev only.
+publishedAt: 2026-12-29
+tags: []
+draft: true
+---
+
+import PresenceDemo from './PresenceDemo.astro';
+
+Everything around the demo is plain Markdown. The component lives in this article's folder and is imported at the top of `index.mdx`.
+
+<Demo title="Presence state machine" caption="Two identical detections in a row are needed before the status changes.">
+  <PresenceDemo />
+</Demo>
+
+<Callout>`Demo`, `Callout` and `Embed` work in every article without an import.</Callout>
