@@ -67,4 +67,26 @@ Do this before closing the Hashnode blog. Local images are resized and optimised
 | `/series/<slug>`, `/tag/<slug>` | `src/site.ts` |
 | `/archive`, `/members`, `/rss.xml`, `/sitemap.xml` | `src/pages/` |
 
-The build writes `webmcp.html`, and the host must serve it at `/webmcp`. Cloudflare Pages, Netlify and GitHub Pages do so by default; Vercel needs `"cleanUrls": true` in `vercel.json`.
+The build writes `webmcp.html`, and the host must serve it at `/webmcp`. `htmlHandling` in `cloudflare.config.ts` does that.
+
+## Release
+
+Cloudflare Workers Builds builds and deploys the site on every push to `main`. Other branches get a preview URL. Cloudflare keeps the deploy token, so GitHub needs no secrets.
+
+Settings live in `cloudflare.config.ts`. The name must end in `.ts`: `cf` silently ignores `cloudflare.config.js`. Test it without deploying:
+
+```sh
+npm run deploy:check
+```
+
+Build settings in the Cloudflare dashboard:
+
+| Setting | Value |
+| --- | --- |
+| Worker name | `malja-website` |
+| Production branch | `main` |
+| Build command | `npm run check && npm run build` |
+| Deploy command | `npx cf deploy ./dist` |
+| Preview command | `npx cf previews deploy ./dist` |
+
+The custom domain is not configured yet, because malja.dev still points to Hashnode. To switch, add `domains: ['malja.dev']` to the Worker in `cloudflare.config.ts` after running `npm run images`.
