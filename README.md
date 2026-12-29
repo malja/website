@@ -50,13 +50,7 @@ import PresenceDemo from './PresenceDemo.astro';
 
 ## Images
 
-Migrated articles still load their images from Hashnode's CDN. Download them into the repository once:
-
-```sh
-npm run images
-```
-
-Do this before closing the Hashnode blog. Local images are resized and optimised at build time.
+Images live in the article's folder. If an article uses an image from Hashnode's CDN, `npm run images` downloads it and updates the link (`npm run images -- --all` does so for every remote image). Local images are resized and optimised at build time.
 
 ## URLs kept from Hashnode
 
@@ -83,10 +77,10 @@ Build settings in the Cloudflare dashboard:
 
 | Setting | Value |
 | --- | --- |
-| Worker name | `malja-website` |
+| Worker name | `website-malja-dev` |
 | Production branch | `main` |
 | Build command | `npm run check && npm run build` |
 | Deploy command | `npx cf deploy ./dist` |
 | Preview command | `npx cf previews deploy ./dist` |
 
-The custom domain is not configured yet, because malja.dev still points to Hashnode. To switch, add `domains: ['malja.dev']` to the Worker in `cloudflare.config.ts` after running `npm run images`.
+The custom domain is not configured yet, because malja.dev still points to Hashnode. To switch, add `domains: ['malja.dev']` to the Worker in `cloudflare.config.ts`.
