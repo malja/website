@@ -34,14 +34,14 @@ Optional: `subtitle`, `seoTitle`, `updatedAt`.
 Articles are MDX, so components go straight into the text. Keep them in the article's folder:
 
 ```mdx
-import PresenceDemo from './PresenceDemo.astro';
+import MyDemo from './MyDemo.astro';
 
 <Demo title="Try it" caption="What to notice">
-  <PresenceDemo needed={3} />
+  <MyDemo steps={3} />
 </Demo>
 ```
 
-`interactive-demo/` is a working draft to copy from. Run `npm run dev` and open `/interactive-demo`.
+`machine-that-guesses-the-next-word/demos/` has working examples to copy from.
 
 - `Demo` (frame), `Callout` and `Embed` (link card) work in every article without an import.
 - An `.astro` component with a `<script>` is enough for most demos.
