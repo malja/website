@@ -1,0 +1,59 @@
+---
+/** Tap a word in Jozo's book: every place it appears lights up, and the notebook fills. */
+import { BOOK } from '../lib/jozo-book';
+import Jozo from './Jozo.astro';
+---
+<jozo-counts>
+  <p class="book">
+    {BOOK.map((w, i) => w === '.' ? <span class="stop" data-i={i}>.</span> : <Fragment>{' '}<button type="button" data-i={i}>{w}</button></Fragment>)}
+  </p>
+  <Jozo>Tap any blue word. I'll tell you what comes after it.</Jozo>
+  <div class="notebook" hidden>
+    <p class="head">In my book, <b></b> is followed by:</p>
+    <div class="bars"></div>
+  </div>
+</jozo-counts>
+
+<script>
+  import { BOOK, followers, placesAfter, spoken } from '../lib/jozo-book';
+  import { drawBars } from '../lib/bars';
+
+  class JozoCounts extends HTMLElement {
+    connectedCallback() {
+      const say = this.querySelector('.say')!;
+      const spots = [...this.querySelectorAll<HTMLElement>('[data-i]')];
+      const choose = (word: string) => {
+        const places = placesAfter([word]);
+        spots.forEach((s, i) => {
+          s.classList.toggle('on', BOOK[i]!.toLowerCase() === word);
+          s.classList.toggle('next', places.includes(i));
+        });
+        const list = followers([word]);
+        this.querySelector<HTMLElement>('.notebook')!.hidden = false;
+        this.querySelector('.head b')!.textContent = word;
+        drawBars(this.querySelector('.bars')!, list.map(([w, n]) => ({ label: spoken(w), share: n / list[0]![1], value: `${n}×` })));
+        const best = spoken(list[0]![0]);
+        say.textContent =
+          list.length === 1 ? `After “${word}” it was always “${best}”. Easy!`
+          : list[0]![1] === list[1]![1] ? `After “${word}” it could go several ways. I'd have to toss a coin.`
+          : `After “${word}” I'd bet on “${best}”.`;
+      };
+      spots.forEach((s, i) => s.tagName === 'BUTTON' && s.addEventListener('click', () => choose(BOOK[i]!.toLowerCase())));
+    }
+  }
+  customElements.define('jozo-counts', JozoCounts);
+</script>
+
+<style>
+  jozo-counts { display: grid; gap: 1.4rem; }
+  .book { margin: 0; padding: 1rem 1.2rem; border-radius: 6px; background: var(--raised); box-shadow: 0 0 0 1px var(--line); font-size: 1.15rem; line-height: 2; }
+  .book button { padding: 0.15em 0.2em; margin: 0 -0.1em; border: 0; border-radius: 4px; background: none; color: var(--link); font-weight: 600; line-height: 1.3; }
+  .book button:hover { background: color-mix(in srgb, var(--link) 16%, transparent); }
+  .stop { border-radius: 4px; }
+  .on { background: var(--pen-example) !important; color: var(--on-pen) !important; }
+  .next { background: var(--pen-try) !important; color: var(--on-pen) !important; }
+  .head { margin: 0 0 0.6rem; }
+  .head b { padding: 0.1em 0.3em; border-radius: 4px; background: var(--pen-example); color: var(--on-pen); }
+  jozo-counts { min-height: 34rem; align-content: start; }
+  @container (min-width: 32rem) { jozo-counts { min-height: 27rem; } }
+</style>

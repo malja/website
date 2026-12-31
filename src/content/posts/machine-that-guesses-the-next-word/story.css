@@ -1,0 +1,26 @@
+/* Colours and shared pieces for the demos in this article. They sit on top of the site's own variables. */
+:root {
+  --paper: var(--bg);
+  --raised: light-dark(#fff, #191c22);
+  --ink: var(--text);
+  --ink-soft: var(--muted);
+  --control: light-dark(#767c8a, #8a909e);
+  --link: var(--accent);
+  /* Highlighter pens: yellow is Jozo's, green is right, pink is wrong or a key idea, blue is a note. */
+  --pen-example: #ffe14d;
+  --pen-try: #86e0b8;
+  --pen-idea: #ffadc4;
+  --pen-note: #8fc2ff;
+  --on-pen: #191d3a;
+  --display: 'Inter Variable', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --step-2: clamp(1.3rem, 1.15rem + 0.7vw, 1.6rem);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.prose { counter-reset: note; }
+.prose hr { margin-block: 3rem; border: 0; border-top: 1px solid var(--line); }
+.prose .footnotes { clear: right; margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.95rem; }
+
+.play [hidden] { display: none !important; }
+.play :is(button, input) { font: inherit; color: inherit; cursor: pointer; }
+.play .button { min-height: 2.75rem; padding: 0.4rem 1.1rem; border: 2px solid var(--link); border-radius: 6px; background: var(--link); color: var(--paper); font-weight: 600; }

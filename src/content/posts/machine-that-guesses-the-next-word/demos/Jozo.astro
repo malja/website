@@ -1,0 +1,21 @@
+---
+/** Jozo, the guessing machine in the story. The slot is what it says. */
+interface Props { size?: number }
+const { size = 56 } = Astro.props;
+---
+<div class="jozo">
+  <svg class="body" viewBox="0 0 60 60" style={`width:${size}px`} aria-hidden="true">
+    <path d="M30 13V5" stroke="var(--ink)" stroke-width="3" /><circle cx="30" cy="5" r="4" fill="var(--pen-idea)" stroke="var(--ink)" stroke-width="2.5" />
+    <rect x="6" y="13" width="48" height="42" rx="13" fill="var(--pen-example)" stroke="var(--ink)" stroke-width="3" />
+    <g fill="var(--on-pen)"><circle cx="21" cy="31" r="4" /><circle cx="39" cy="31" r="4" /></g>
+    <path d="M23 42q7 6 14 0" fill="none" stroke="var(--on-pen)" stroke-width="3" stroke-linecap="round" />
+  </svg>
+  <p class="say" aria-live="polite"><slot /></p>
+</div>
+
+<style>
+  .jozo { display: flex; align-items: center; gap: 1.1rem; }
+  .body { flex: none; transition: width 0.25s; }
+  .say { position: relative; margin: 0; padding: 0.6rem 0.95rem; border: 2px solid var(--ink); border-radius: 10px; background: var(--raised); font: 600 1.15rem/1.4 var(--display); min-width: 0; }
+  .say::before { content: ''; position: absolute; left: -8px; top: calc(50% - 7px); width: 12px; height: 12px; border: solid var(--ink); border-width: 0 0 2px 2px; background: var(--raised); transform: rotate(45deg); }
+</style>

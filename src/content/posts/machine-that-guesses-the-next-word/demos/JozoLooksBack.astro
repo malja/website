@@ -1,0 +1,64 @@
+---
+/** One button: Jozo looks one word further back, first in a sentence it knows, then in a new one. */
+import Jozo from './Jozo.astro';
+---
+<jozo-looks-back>
+  <p class="line"></p>
+  <Jozo>After “the” it could be anything.</Jozo>
+  <div class="actions"><button class="button" type="button">Look one word further back</button></div>
+  <div class="bars"></div>
+</jozo-looks-back>
+
+<script>
+  import { followers } from '../lib/jozo-book';
+  import { drawBars } from '../lib/bars';
+
+  const known = 'The keeper watched the'.split(' ');
+  const fresh = 'The cat lit the'.split(' ');
+  const steps = [1, 2, 3].map((n) => [known, n] as const).concat([1, 2, 3].map((n) => [fresh, n] as const));
+
+  class JozoLooksBack extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      let at = 0;
+      const update = () => {
+        const [words, count] = steps[at]!;
+        const context = words.slice(-count);
+        const list = followers(context);
+        this.querySelector('.line')!.replaceChildren(
+          ...words.flatMap((w, i) => {
+            const el = document.createElement('span');
+            el.textContent = w;
+            if (i >= words.length - count) el.className = 'seen';
+            return [el, ' '];
+          }),
+          Object.assign(document.createElement('b'), { textContent: list.length === 1 ? list[0]![0] : '?', className: list.length === 1 ? 'found' : '' }),
+        );
+        drawBars(this.querySelector('.bars')!, list.map(([w, n]) => ({ label: w, share: n / list[0]![1], value: `${n}×` })));
+        const phrase = context.join(' ').toLowerCase();
+        this.querySelector('.say')!.textContent =
+          list.length > 1 ? `After “${phrase}” it could be anything.`
+          : list.length === 0 ? `“${phrase}”? That's not in my book. I've got nothing.`
+          : count > 2 ? `“${phrase}”. Yes, that's in my book. It's “${list[0]![0]}”.`
+          : `Oh, “${phrase}”! That has to be “${list[0]![0]}”.`;
+        button.textContent = at === steps.length - 1 ? 'Start again' : count === 3 ? "Try a sentence that isn't in the book" : 'Look one word further back';
+      };
+      button.addEventListener('click', () => {
+        at = (at + 1) % steps.length;
+        update();
+      });
+      update();
+    }
+  }
+  customElements.define('jozo-looks-back', JozoLooksBack);
+</script>
+
+<style>
+  jozo-looks-back { display: grid; gap: 1.3rem; }
+  .line { margin: 0; font: 600 var(--step-2)/1.4 var(--display); }
+  .line :global(.seen) { padding: 0.05em 0.2em; margin: 0 -0.1em; border-radius: 5px; background: var(--pen-example); color: var(--on-pen); }
+  .line :global(b) { padding: 0.05em 0.4em; border-radius: 5px; box-shadow: inset 0 0 0 2px var(--control); }
+  .line :global(.found) { background: var(--pen-try); color: var(--on-pen); box-shadow: none; }
+  jozo-looks-back :global(.jozo) { min-height: 5rem; }
+  .bars { min-height: 9.2rem; }
+</style>

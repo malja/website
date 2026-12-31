@@ -1,0 +1,51 @@
+---
+/**
+ * A footnote placed right where it is needed.
+ * Wide screens: sits in the margin. Small screens: opens in place when tapped.
+ * Notes are lettered, so they never clash with numbered Markdown footnotes.
+ * Keep the content inline (text, links, emphasis), since it lives inside a paragraph.
+ */
+---
+<site-note>&#8288;<button type="button" aria-expanded="false" aria-label="Show note"></button><span class="body" role="note"><slot /></span></site-note>
+
+<script>
+  class SiteNote extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      button.addEventListener('click', () => {
+        const open = this.toggleAttribute('open');
+        button.setAttribute('aria-expanded', String(open));
+      });
+    }
+  }
+  customElements.define('site-note', SiteNote);
+</script>
+
+<style>
+  site-note { counter-increment: note; }
+  button {
+    position: relative; min-width: 1.45em; padding: 0 0.35em; margin: 0 0.15em; border: 0; border-radius: 3px;
+    background: var(--pen-note); color: var(--on-pen);
+    font: 600 0.75em/1.6 var(--display); vertical-align: 0.35em;
+  }
+  button::before { content: counter(note, lower-alpha); }
+  /* A larger tap area than the visible number. */
+  button::after { content: ''; position: absolute; inset: -0.75rem -0.6rem; }
+  .body {
+    display: block; margin-block: 0.6rem; padding: 0.75rem 1rem; border-radius: 6px;
+    background: color-mix(in srgb, var(--pen-note) 22%, var(--paper));
+    font: 400 1rem/1.5 var(--display);
+  }
+  site-note:not([open]) .body { display: none; }
+
+  @media (min-width: 76rem) {
+    button { cursor: default; pointer-events: none; }
+    .body, site-note:not([open]) .body {
+      display: block; float: right; clear: right; position: relative;
+      width: 13rem;
+      margin: 0.25rem -15rem 1.25rem 0;
+      padding: 0; background: none; color: var(--ink-soft); font-size: 0.95rem;
+    }
+    .body::before { content: counter(note, lower-alpha); position: absolute; right: calc(100% + 0.6rem); color: var(--ink); font: 600 0.95rem/1.5 var(--display); }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+/** Jozo writes from its counts, looking only at the last word. */
+import Jozo from './Jozo.astro';
+---
+<jozo-writes>
+  <Jozo>The…</Jozo>
+  <div class="actions">
+    <button class="button one" type="button">Next word</button>
+    <button class="button quiet whole" type="button">Write a whole sentence</button>
+  </div>
+</jozo-writes>
+
+<script>
+  import { followers, sentence } from '../lib/jozo-book';
+
+  class JozoWrites extends HTMLElement {
+    connectedCallback() {
+      const say = this.querySelector('.say')!;
+      let words = ['the'];
+      const add = () => {
+        const list = followers([words.at(-1)!]);
+        let r = Math.random() * list.reduce((sum, [, n]) => sum + n, 0);
+        words.push((list.find(([, n]) => (r -= n) < 0) ?? list[0]!)[0]);
+      };
+      const done = () => words.at(-1) === '.';
+      const show = () => {
+        say.textContent = done() ? sentence(words) : `${sentence(words)}…`;
+        this.querySelector('.one')!.textContent = done() ? 'Start a new sentence' : 'Next word';
+      };
+      this.querySelector('.one')!.addEventListener('click', () => {
+        if (done()) words = ['the'];
+        else add();
+        show();
+      });
+      this.querySelector('.whole')!.addEventListener('click', () => {
+        // Very short and very long sentences make the point less well.
+        do {
+          words = ['the'];
+          while (!done() && words.length < 16) add();
+        } while (!done() || words.length < 6);
+        show();
+      });
+    }
+  }
+  customElements.define('jozo-writes', JozoWrites);
+</script>
+
+<style>
+  jozo-writes { display: grid; gap: 1.2rem; }
+  jozo-writes :global(.jozo) { min-height: 5.5rem; }
+</style>

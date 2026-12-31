@@ -1,0 +1,321 @@
+---
+title: Let's build a machine that guesses the next word
+description: How ChatGPT and its friends work, told from the very beginning. We start with one tiny book and keep going until our machine can talk.
+publishedAt: 2026-12-31T15:00:00Z
+cover: ./cover.png
+series: ai
+tags: [ai, llm]
+---
+import './story.css';
+import CatSquares from './demos/CatSquares.astro';
+import GuessLetters from './demos/GuessLetters.astro';
+import OthelloPicture from './demos/OthelloPicture.astro';
+import JozoCounts from './demos/JozoCounts.astro';
+import JozoDials from './demos/JozoDials.astro';
+import JozoInside from './demos/JozoInside.astro';
+import JozoLooksBack from './demos/JozoLooksBack.astro';
+import JozoManners from './demos/JozoManners.astro';
+import JozoSizes from './demos/JozoSizes.astro';
+import JozoTools from './demos/JozoTools.astro';
+import JozoWrites from './demos/JozoWrites.astro';
+import PotatoRace from './demos/PotatoRace.astro';
+import Aside from './demos/Aside.astro';
+import Jozo from './demos/Jozo.astro';
+import KeyIdea from './demos/KeyIdea.astro';
+import Note from './demos/Note.astro';
+import Play from './demos/Play.astro';
+
+You know that friend who finishes your sentences? You say "I'm so hungry I could eat a…" and they're already saying "horse". It's a bit annoying. It's also the whole trick behind ChatGPT.
+
+No, really. Behind that little chat box there's a machine that looks at some text and guesses **which word comes next**. That's it. That's the job.
+
+I know, that sounds too simple. How could something like that write poems, explain your tax letter and help with homework? So don't take my word for it. Let's build one together, starting with almost nothing. Each time it lets us down, we'll look at what went wrong and fix it.
+
+You don't need any maths and you don't need to write any code. You'll just press a few buttons. Anything blue in the boxes below is yours to press.
+
+## You're already good at this
+
+Before we build a machine that guesses, let's see how a person does it. That's you.
+
+There's a sentence hidden below. Guess its first letter. You'll probably be wrong, and that's fine. You'll see the right one and move on to the next.
+
+<Play label="Guess a hidden sentence letter by letter">
+  <GuessLetters />
+</Play>
+
+Did you notice? The first letter of a word is a shot in the dark. But once you have "KEE" or "TH", you hardly have to think.
+
+A mathematician called Claude Shannon played this game with someone in 1951. His reader got 69 out of every 100 letters right on the first try.[^shannon] Nobody told them what the text was about. They didn't need it. When you've been reading and talking all your life, you get a feeling for what usually comes next.
+
+So that's what our machine needs. A feeling for what usually comes next. Where do we get one?
+
+## Meet Jozo
+
+<Jozo>Hello! I know nothing.</Jozo>
+
+It's true. Jozo is a box that has never read a word.<Note>Why Jozo? In Slovakia, Jožo (say "YO-zho") is what friends call a Joseph.</Note> You got your feeling for language by reading, so let's give Jozo a book. A very short one, about a lighthouse keeper and a cat.
+
+How should Jozo learn from it? Here's the laziest idea I can think of: **count**. For every word in the book, write down which word came right after it.
+
+<Play label="Tap words in Jozo's book to see what follows them">
+  <JozoCounts />
+</Play>
+
+Try "the", and then "lit". After "the" there are plenty of options. After "lit" there's just one. Nobody explained grammar to Jozo and nobody told it what a cat is. It simply kept a tally.
+
+And here comes the nice part. A machine that can guess the next word can also **write**. Let it guess a word, write that word down, and ask again: what comes after this one? And after that one?
+
+<Play label="Let Jozo write from its counts">
+  <JozoWrites />
+</Play>
+
+Some of those sentences are quite nice, and they're not even in the book. And some are… well. Sooner or later you'll get something like this:
+
+> The keeper climbed the sea was dark.
+
+That's nonsense. But look at it two words at a time: "keeper climbed", "climbed the", "the sea", "sea was", "was dark". Every pair is straight from the book. Jozo started in one sentence and ended up in another.
+
+Why? Because Jozo has the memory of a goldfish. When it writes "sea", all it sees is the word "the". It has already forgotten that somebody was climbing.
+
+<Aside title="Did you make more than one sentence?">
+They were probably different. When there are several good options, Jozo rolls a dice. Real chatbots do it too, which is why the same question can get you two different answers.[^mini]
+</Aside>
+
+## Look further back
+
+The goldfish problem has an obvious fix. Don't look at just the last word. Look at the last two, or three!
+
+<Play label="Let Jozo look back one to three words">
+  <JozoLooksBack />
+</Play>
+
+With the first sentence it works beautifully. One word back, no idea. Two words back, and Jozo knows.
+
+Then comes a sentence that isn't in the book, and the same trick breaks. Jozo has never seen a cat light a lamp. The further back it looks, the more it's just searching the book for that exact phrase. If the phrase isn't there, Jozo has nothing to say.
+
+So let's give it more books. All the books! Problem solved, right? Well, not really. It helps a little, but think about the last message you sent to a friend. I'd bet nobody had ever written exactly those words in that order. People say new things all the time, and you can't look up a sentence that has never been said.
+
+*You* had no trouble with it, though. "The cat lit the…" is a silly sentence, but you'd still say "lamp". You didn't search your memory for that phrase. You know that lamps are things you light, and that it doesn't matter much who's doing it.
+
+So Jozo has to stop remembering sentences and start noticing **what they have in common**. Counting won't get us there.
+
+## From counting to dials
+
+So far, all Jozo has is a long list of counts: after this word came that word, so many times. Let's throw the list away and give Jozo something else: **dials**. Imagine a mixing desk in a recording studio, covered in little knobs.
+
+Words go in on one side. On their way through, the dials push the guess around. This one makes "lamp" a bit more likely, that one makes "sea" a bit less. On the other side, a guess comes out. Turn a few dials and you get a different guess. There's no list of sentences in there any more. Everything Jozo knows is in how the dials are set.
+
+And how do you set them? You play the game from the beginning. Take a sentence from the book, cover the last word and let Jozo guess. Wrong? Turn the dials a little, so that next time it's *slightly less* wrong.
+
+Here's Jozo with three dials and two sentences. Can you get both right?
+
+<Play label="Set Jozo's dials by hand, or let it learn">
+  <JozoDials />
+</Play>
+
+Annoying, isn't it? You fix one sentence and break the other, because both of them share the same dials.
+
+But that's exactly what makes dials better than a list. A list can have a separate line for every sentence. Dials can't. The only way to do well on all of them is to find settings that capture what they have in common.
+
+And turning the dials bit by bit has a name you've surely heard: **training**. It's like finding the right temperature in a hotel shower. A bit warmer. Too much. A bit back. You don't need to understand the plumbing. You only need to feel whether the last little turn made it better or worse.
+
+<KeyIdea>Training is just this: guess, see how wrong you were, turn the dials a little. Again and again.</KeyIdea>
+
+## Now feed it everything
+
+Three dials and two sentences make a toy. What do we have to change to get the real thing?
+
+Surprisingly little. The recipe stays the same. We just use a lot more of everything:
+
+1. **More dials.** Billions instead of three.
+2. **More to read.** Instead of one book about a cat, a good part of the internet: encyclopaedias, novels, recipes, arguments about football.
+3. **More practice.** Cover a word, guess, turn the dials. If you did all the maths by hand, one billion steps every second, it would take you more than a hundred million years.[^mini]
+
+But why would that make Jozo any *smarter*? It's still only guessing the next word. Well, look at what it takes to guess these:
+
+- "She dropped the ice cube into the hot tea, and it slowly…" You'd better know something about ice.
+- "Seventeen plus twenty-five is…" You'd better be able to add up.
+- "The murderer is…", on the last page of a detective story. You'd better have followed the whole plot.
+
+Nobody sat down to teach Jozo about ice or sums. But once it has squeezed all the easy points out of common phrases, the only way to guess better is to pick up a bit of how the world works.
+
+And now you know what the name means. This is a **large language model**, or LLM. *Large* for all those dials, *language* for what it reads, and *model* because it's a kind of miniature of how language behaves.<Note>When you read about a model with "70 billion parameters", those are the dials.</Note>
+
+It's also what makes it different from other AI you've met. A chess computer takes a board and gives you a move. A spam filter takes an email and says yes or no. Each lives in its own little world. An LLM's world is text, and people have written down almost everything they know.
+
+### What do more dials actually buy you?
+
+Think of a picture made of coloured squares. With four squares you can't tell much. Every time you add some, a little more detail fits in. Press the button until you can tell what's in the picture.
+
+<Play label="Add squares to a picture until you recognise it">
+  <CatSquares />
+</Play>
+
+Look at the row of pictures at the end. Each one is only a bit sharper than the one before. No single step added "the cat". But for you there was a moment when the blur *became* a cat.
+
+Dials work in a similar way. With few of them, a model only has room for a rough picture of language: which words are common, which ones go together. With more, finer things fit in: grammar, then facts, then how a sum works. And to fill in all that detail, it needs more to read. One without the other doesn't help much.[^chinchilla]
+
+You can see it in real models. In 2020, OpenAI built the same kind of model in several sizes and gave them all the same little sums, such as 48 plus 76. The one with 13 billion dials got about half of them right. The one with 175 billion got them all.[^gpt3]
+
+## Do LLMs understand any of it?
+
+That's the big question. I'm a developer, not a researcher, so I won't pretend to settle it for you. The people who study this for a living don't agree either. But there are two experiments that I find really helpful. In both of them, a model like Jozo learned from plain lists, and then researchers opened it up to see what it had made of them.
+
+### A machine that learned Othello
+
+The first one is about Othello, a board game with black and white discs. You may only play where you **trap** some of the other player's discs between two of yours, and the trapped ones then change colour.
+
+<OthelloPicture />
+
+The machine never saw a board and nobody told it the rules. All it got was lists of moves like "F5 F6 C4 C3", and it had to guess the next one. After millions of games, researchers looked at its dials and found that it was keeping track of the board, square by square.[^othello] To guess the next move well, it helps to know where the discs are, so that's what it learned.
+
+### A machine that learned taxi routes
+
+The second one is about taxis. Another team gave their machine lists of turns from taxi rides through Manhattan. It became very good at it, and nearly every route it suggested was one you could really drive.
+
+So there must be a neat map of Manhattan in there, right? No. When the researchers pieced together the map from its answers, it had streets that don't exist and flyovers in impossible places. And when they closed a few roads, the machine got lost.[^taxi]
+
+Why did one build a board and the other one didn't build a map? A big part of it seems to be **what they got to see**. The Othello machine learned from 20 million games of random moves, including silly ones no real player would make. The taxi machine learned from sensible drivers going the quickest way.
+
+Sensible drivers keep using the same few streets. For normal rides that's enough, and you'd never notice that anything is missing. Then a road closes, and the rest of the map is blank.
+
+The researchers tested this. When they trained the machine on aimless drives instead, its map got a lot better. And it works the other way round too: an Othello machine that learned only from real championship games got a much worse board.[^why]<Note>Nobody has a full explanation yet. But seeing more of the odd cases clearly helps, in both the game and the city.</Note>
+
+So do LLMs understand? Sometimes there's a real little model of the world in there, and sometimes there's a set of shortcuts that works until something unusual happens. From the outside, both look the same.
+
+## Jozo goes to charm school
+
+Our Jozo has now read a whole library and has billions of well-set dials. Time to talk to it! Pick a question, see what it does, and then send it to school.
+
+<Play label="Ask Jozo before and after it learned manners">
+  <JozoManners />
+</Play>
+
+Before Jozo went to school, its answers looked broken. But it did exactly what we built it to do: it carried on with the text. A page that starts with "What is the capital of France?" is often a quiz, so it wrote more quiz questions.
+
+So what happened at school? Two things:
+
+1. **Your question now goes into a script**, like in a theatre. There's a line for you and a line for an assistant.
+2. **Jozo practised on lots of scripts like this**, where the assistant is polite and useful. People also compared answers and picked the better ones. It's still the training you know: guess, see how wrong it was, turn the dials a little.
+
+Here's what Jozo gets now:
+
+```text
+You: How do I boil an egg?
+Assistant:
+```
+
+The assistant's line is empty, and Jozo carries on from there. It's still just guessing the next word. It's only that the words that fit there are the ones a helpful assistant would say.[^mini] Every time you write to ChatGPT, Claude or Gemini, something like this script is what the model really gets.
+
+## Jozo always sounds sure
+
+There's one thing you should know before you trust an LLM with anything important. Here are two questions, one after the other. The second one is about my neighbour, and Jozo has never heard of her.
+
+<Play label="Compare two confident answers and look inside">
+  <JozoInside />
+</Play>
+
+Both answers sound equally sure. But inside, "Copenhagen" towers over everything else, while "12 May" is one weak guess among many.
+
+So why don't LLMs just say "I don't know"? Think of those school tests where you tick a box. If you don't know, you tick something anyway, because an empty box is worth nothing and a lucky guess gets you a point. LLMs are mostly graded on tests like that, so they learned to do the same.[^guess] The newer ones admit it more often, but it still happens.
+
+And remember what we built. We made a machine that finds words that *fit*. At no point in this post did we build a part that checks whether they're *true*. "12 May" fits very well. It's a perfectly good birthday. It's just not Jana's.
+
+<KeyIdea>An LLM always gives you something that fits. Whether it's also true is a separate question.</KeyIdea>
+
+## Give Jozo some hands
+
+Remember the heads in jars from Futurama? That's our Jozo so far. It has read a lot, but all it can do is talk. It can't look anything up and it can't press a single button. Ask it a maths problem or about today's weather, and all you get is a guess that fits.
+
+"Wait," you may say, "my ChatGPT does maths just fine, and it knows today's weather." You're right, it does. That's because people gave it hands: a calculator, a web browser, a computer to run small programs on. In the AI world these are called **tools**.
+
+Pick a job and see what Jozo says on its own. Then help it out.
+
+<Play label="Compare Jozo with and without tools">
+  <JozoTools />
+</Play>
+
+The interesting part is step one. The model doesn't calculate or search anything itself. It writes a short request, and that's text, so it's something a next-word guesser can do. The app around it reads the request, does the actual work and puts the result back on the page. Then the model carries on writing, only now the right answer is sitting right in front of it.<Note>I wrote about how this works under the hood in [a post about MCP](/mcp-model-context-protocol). That one is more technical.</Note>
+
+There's a second trick as well. Many newer models **think before they answer**. They first write notes to themselves, step by step, the way you'd work out a maths problem on paper. Everything on the page helps with the next guess, so good notes lead to better answers.
+
+### So is it solved?
+
+Mostly, for the everyday things. If your chatbot has tools and uses them, you can trust it with maths and today's news much more than a bare model. But a few cracks are left:
+
+- **It has to remember to use them.** When researchers gave several models long sums to do in their head, all of them slipped as the numbers grew. The one that could run a program did far better. It still got some wrong, when it didn't bother with the program or copied the result badly.[^sums]
+- **It can pick up the wrong thing.** If the bakery's website is out of date, so is the answer.
+- **It can't look up what isn't written down.** Jana's birthday is still a mystery. No tool will help with that, unless you count ringing her doorbell.
+
+So here's the rule I use: ask for things that are **hard to make but easy to check**. A toast for your best friend can take you all evening to write, but you'll know in ten seconds whether it's any good. And when something really matters, look at where the answer came from.
+
+## Looking back
+
+And voila, you've just built a large language model in your head.
+
+1. We started with a guessing game, and you were good at it, because you've read so much.
+2. We gave Jozo a book and let it **count**. It could write, but it had the memory of a goldfish.
+3. We let it **look further back**, and it got stuck on anything new.
+4. We swapped counting for **dials**, so it had to learn what things have in common.
+5. We gave it **more dials and more to read**, and finer and finer things fitted in.
+6. We put your question into a **script**, and it began to answer.
+7. And we saw that it **always sounds sure**, and gave it **tools** to check things with.
+
+And Jana? I asked her. It's in October.
+
+Next time somebody tells you it's "just autocomplete", you can nod. It is. And now you know how much is hiding in that "just".
+
+Oh, and I skipped one thing on purpose. I kept saying that words go *into* the dials. But dials only work with numbers, and you can't multiply a cat. So how does a word turn into a number? That's a story for the next post.
+
+---
+
+## Questions I've heard
+
+That's the end of the story. But when people hear how this works, a few questions keep coming up, so here are my short answers. You can read them in any order, or skip the ones you're not curious about.
+
+### Why do LLMs need those giant data centres?
+
+They're only guessing words, after all! To see why, let's try to bring one home. What do we have to pack? Not the library. The model read all those books, but it didn't keep them. We only need the dials, which means one very long list of numbers.
+
+Say that each dial takes up as much space as **one letter** in a document. A thick novel has about a million letters. A model with 12 billion dials is then like 12,000 novels, and your computer has to keep all of them open at the same time.<Note>In practice you can write each dial down more or less precisely, like saving a photo in better or worse quality. Many models get squeezed to about half this size.</Note>
+
+Here are three models to compare. Gemma is one that anyone can download. GPT-3 is the one ChatGPT grew out of, and GPT-4 is the one that ran it later. OpenAI never said how large GPT-4 is, so that number is only the most common guess. The dark square is what a good laptop can hold.[^sizes]
+
+<Play label="Compare the size of real models with a laptop">
+  <JozoSizes />
+</Play>
+
+So a small model can live on your laptop. The largest ones can't, not even close. That's why, when you use a chatbot, your question usually travels to a data centre, a big building where many computers share the load.
+
+### Why does everyone buy graphics cards?
+
+For every single word, an LLM has to run through a huge number of its dials. That's a mountain of tiny maths problems: multiply two numbers, add the result to the rest, take the next two.
+
+Picture a mountain of potatoes instead. You can have one brilliant chef who peels like lightning, or fifty helpers who are all quite slow. Who would you bet on?
+
+<Play label="A chef races fifty helpers">
+  <PotatoRace />
+</Play>
+
+The processor (CPU) in your computer is like the chef. It's fast and clever, and great when every step depends on the one before. A graphics card (GPU) is like the helpers: thousands of simple workers doing small jobs at the same time. It was made for video games, where millions of dots on the screen need their colour at once.
+
+The maths problems inside an LLM don't have to wait for each other either, so a graphics card is a perfect match. In 2012, a small team used two ordinary gaming cards to win a big picture-recognition contest by a wide margin.[^gpu] AI has been running on graphics cards ever since.
+
+### How much electricity does it use?
+
+A single question is cheaper than you might think. OpenAI says that a typical one uses about as much electricity as 15 seconds of television. Long and difficult ones use far more, and that pulls the average up to almost nine times as much.[^energy]
+
+But there are a lot of people asking, all day long. And before anyone can ask anything, the model has to be trained, which keeps a building full of graphics cards busy for weeks or months. So your one question is small. All of it together isn't.
+
+[^shannon]: Claude Shannon, [Prediction and Entropy of Printed English](https://sites.socsci.uci.edu/~rfutrell/teaching/itl-davis/readings/shannon1951prediction.pdf), 1951. The exact score was 89 out of 129, counting spaces, which our version fills in for you.
+[^mini]: 3Blue1Brown, [Large Language Models explained briefly](https://3blue1brown.com/lessons/mini-llm). A lovely short video, and the script idea comes from there too.
+[^chinchilla]: Hoffmann and others, [Training Compute-Optimal Large Language Models](https://doi.org/10.48550/arXiv.2203.15556), 2022. A model with 70 billion dials that read more beat one with 280 billion that read less.
+[^gpt3]: Brown and others, [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165), 2020. People still argue whether such skills really arrive suddenly or only look that way because of [how they're marked](https://arxiv.org/html/2304.15004).
+[^othello]: Li and others, [Emergent World Representations](https://arxiv.org/html/2210.13382v5), 2022.
+[^taxi]: Vafa and others, [Evaluating the World Model Implicit in a Generative Model](https://arxiv.org/html/2406.03689v1), 2024.
+[^why]: Both comparisons are in the two studies above.
+[^guess]: OpenAI, [Why language models hallucinate](https://openai.com/index/why-language-models-hallucinate/), 2025. The percentages inside Jozo are made up.
+[^sums]: [A 2026 study of seven models](https://arxiv.org/html/2602.10416v1) adding numbers of up to 100 digits.
+[^sizes]: Gemma is from [a list of open models and their sizes](https://benchclaw.io/open-weight-models/), and GPT-3 from [its own paper](https://arxiv.org/abs/2005.14165). The GPT-4 number comes from [a leaked report and a slide by Nvidia](https://windowsreport.com/the-1-8t-trillion-parameters-gpt-moe-might-be-gpt-4/), and OpenAI never confirmed it. The laptop has 16 GB of memory.
+[^gpu]: freeCodeCamp, [How GPUs started powering modern AI](https://www.freecodecamp.org/news/from-pixels-to-predictions-how-gpus-started-powering-modern-ai/).
+[^energy]: OpenAI, [How much water and electricity does AI use?](https://openai.com/index/how-much-water-and-electricity-does-ai-use/)

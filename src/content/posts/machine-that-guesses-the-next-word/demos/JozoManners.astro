@@ -1,0 +1,52 @@
+---
+/** What Jozo writes back to the same question before and after charm school. */
+const asks = [
+  { q: 'What is the capital of France?', raw: 'What is the capital of Spain? What is the capital of Italy? Name three rivers in Germany.', kind: 'Paris!' },
+  { q: 'How do I boil an egg?', raw: 'How do I poach an egg? How long do eggs keep? See also: 20 more questions about eggs.', kind: 'Put it in boiling water for about seven minutes, then cool it under the tap.' },
+  { q: 'Can you help me?', raw: 'she whispered. But the hallway was empty, and somewhere upstairs a door closed.', kind: 'Of course. What do you need?' },
+];
+---
+<jozo-manners data-asks={JSON.stringify(asks)}>
+  <fieldset>
+    <legend>Ask Jozo</legend>
+    <div class="actions">{asks.map((a, i) => <label class="pick"><input type="radio" name="manners" value={i} checked={i === 0} /><span>{a.q}</span></label>)}</div>
+  </fieldset>
+  <div>
+    <p class="head">What Jozo wrote</p>
+    <p class="wrote before" aria-live="polite">{asks[0]!.raw}</p>
+  </div>
+  <div class="actions"><button class="button" type="button">Send Jozo to charm school</button></div>
+  <div class="school" tabindex="-1" hidden>
+    <p class="head">What Jozo wrote after charm school</p>
+    <p class="wrote after" aria-live="polite">{asks[0]!.kind}</p>
+  </div>
+</jozo-manners>
+
+<script>
+  class JozoManners extends HTMLElement {
+    connectedCallback() {
+      const asks: { q: string; raw: string; kind: string }[] = JSON.parse(this.dataset.asks!);
+      const school = this.querySelector<HTMLElement>('.school')!;
+      const button = this.querySelector('button')!;
+      this.addEventListener('change', () => {
+        const ask = asks[Number(this.querySelector<HTMLInputElement>(':checked')!.value)]!;
+        this.querySelector('.before')!.textContent = ask.raw;
+        this.querySelector('.after')!.textContent = ask.kind;
+      });
+      button.addEventListener('click', () => {
+        school.hidden = false;
+        button.parentElement!.hidden = true;
+        school.focus({ preventScroll: true });
+      });
+    }
+  }
+  customElements.define('jozo-manners', JozoManners);
+</script>
+
+<style>
+  jozo-manners { display: grid; gap: 1.3rem; }
+  .actions[hidden] { display: none; }
+  .school:focus { outline: none; }
+  .head { margin: 0 0 0.45rem; font-weight: 600; }
+  .wrote { margin: 0; padding: 0.8rem 1rem; border-radius: 8px; background: var(--pen-example); color: var(--on-pen); font-size: 1.15rem; line-height: 1.6; }
+</style>
