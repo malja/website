@@ -1,0 +1,50 @@
+---
+/** Two equally confident answers, one after the other. Opening Jozo up shows how different they are. */
+import Jozo from './Jozo.astro';
+const asks = [
+  { q: 'What is the capital of Denmark?', say: 'The capital of Denmark is Copenhagen.', start: 'The capital of Denmark is…', bars: [['Copenhagen', 97], ['a', 1], ['located', 1]] },
+  { q: "When is my neighbour Jana's birthday?", say: "Jana's birthday is on 12 May.", start: "Jana's birthday is on…", bars: [['12 May', 2], ['3 June', 2], ['21 March', 2], ['8 October', 1], ['30 January', 1]] },
+];
+---
+<jozo-inside data-asks={JSON.stringify(asks)}>
+  <p class="q">{asks[0]!.q}</p>
+  <Jozo>{asks[0]!.say}</Jozo>
+  <div class="actions"><button class="button" type="button">Look inside Jozo</button></div>
+  <div class="inside">
+    <p hidden></p>
+    <div class="bars"></div>
+  </div>
+</jozo-inside>
+
+<script>
+  import { drawBars } from '../lib/bars';
+
+  class JozoInside extends HTMLElement {
+    connectedCallback() {
+      const asks: { q: string; say: string; start: string; bars: [string, number][] }[] = JSON.parse(this.dataset.asks!);
+      const button = this.querySelector('button')!;
+      const start = this.querySelector<HTMLElement>('.inside p')!;
+      let at = 0;
+      let open = false;
+      button.addEventListener('click', () => {
+        if (open) at = (at + 1) % asks.length;
+        open = !open;
+        const ask = asks[at]!;
+        this.querySelector('.q')!.textContent = ask.q;
+        this.querySelector('.say')!.textContent = ask.say;
+        start.hidden = !open;
+        start.textContent = ask.start;
+        drawBars(this.querySelector('.bars')!, open ? ask.bars.map(([label, n]) => ({ label, share: n / 100, value: `${n}%` })) : []);
+        button.textContent = !open ? 'Look inside Jozo' : at === 0 ? 'Ask the next question' : 'Start again';
+      });
+    }
+  }
+  customElements.define('jozo-inside', JozoInside);
+</script>
+
+<style>
+  jozo-inside { display: grid; gap: 1.2rem; }
+  .q { margin: 0; font: 600 var(--step-2)/1.25 var(--display); }
+  .inside { min-height: 13rem; }
+  .inside p { margin: 0 0 0.6rem; font-weight: 600; }
+</style>

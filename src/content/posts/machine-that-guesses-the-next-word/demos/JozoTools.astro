@@ -1,0 +1,60 @@
+---
+/** The same job twice: Jozo guessing on its own, then Jozo with something to use. */
+import Jozo from './Jozo.astro';
+const jobs = [
+  { job: 'Split a bill of 7,316.40 between 17 people', alone: "That's 429.76 each.", give: 'Give Jozo a calculator', who: 'The calculator', ask: '7316.40 / 17', back: '430.376…', then: '430.38 each, and someone gets a few cents off.' },
+  { job: 'Count how many of my 43 guests said yes', alone: '29 of them said yes.', give: 'Let Jozo write a small program', who: 'The program', ask: 'count(replies, "yes")', back: '31', then: '31 said yes.' },
+  { job: 'When does the bakery close on Saturday?', alone: 'It closes at 6 pm.', give: 'Let Jozo search the web', who: "The bakery's website", ask: 'search: village bakery opening hours', back: 'Saturday 7:00 to 12:00', then: 'At noon. Go early!' },
+];
+---
+<jozo-tools data-jobs={JSON.stringify(jobs)}>
+  <fieldset>
+    <legend>Pick a job</legend>
+    <div class="jobs">{jobs.map((j, i) => <label class="pick"><input type="radio" name="tools" value={i} checked={i === 0} /><span>{j.job}</span></label>)}</div>
+  </fieldset>
+  <ol class="steps" hidden>
+    <li>Jozo writes a request <code class="ask"></code></li>
+    <li><span class="who"></span> sends back <code class="back"></code></li>
+    <li>Jozo reads it and answers</li>
+  </ol>
+  <Jozo>{jobs[0]!.alone}</Jozo>
+  <p class="mark">Wrong. That was a guess.</p>
+  <div class="actions"><button class="button" type="button">{jobs[0]!.give}</button></div>
+</jozo-tools>
+
+<script>
+  class JozoTools extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const jobs: { alone: string; give: string; who: string; ask: string; back: string; then: string }[] = JSON.parse(this.dataset.jobs!);
+      const button = $('button');
+      let helped = false;
+      const show = () => {
+        const job = jobs[Number($<HTMLInputElement>(':checked').value)]!;
+        $('.steps').hidden = !helped;
+        $('.ask').textContent = job.ask;
+        $('.back').textContent = job.back;
+        $('.who').textContent = job.who;
+        $('.say').textContent = helped ? job.then : job.alone;
+        $('.mark').textContent = helped ? 'Right!' : 'Wrong. That was a guess.';
+        $('.mark').classList.toggle('right', helped);
+        button.textContent = helped ? 'Take it away again' : job.give;
+        button.classList.toggle('quiet', helped);
+      };
+      this.addEventListener('change', () => { helped = false; show(); });
+      button.addEventListener('click', () => { helped = !helped; show(); });
+    }
+  }
+  customElements.define('jozo-tools', JozoTools);
+</script>
+
+<style>
+  jozo-tools { display: grid; gap: 1.2rem; }
+  .jobs { display: grid; gap: 0.5rem; }
+  .steps { display: grid; gap: 0.6rem; margin: 0; padding-left: 1.4rem; }
+  .steps[hidden] { display: none; }
+  .steps li::marker { font-weight: 700; }
+  code { display: inline-block; margin-left: 0.2rem; padding: 0.15em 0.5em; border-radius: 4px; background: color-mix(in srgb, var(--ink) 9%, var(--paper)); font-family: var(--mono); }
+  .mark { justify-self: start; margin: 0; padding: 0.1em 0.5em; border-radius: 4px; background: var(--pen-idea); color: var(--on-pen); font-weight: 600; }
+  .mark:global(.right) { background: var(--pen-try); }
+</style>

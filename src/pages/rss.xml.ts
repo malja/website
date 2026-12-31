@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
       // Feed readers run no scripts and need absolute URLs.
       content: html
         .replace(/<!DOCTYPE html>/i, '')
+        .replace(/<section class="play"[\s\S]*?<\/section>/g, `<p><a href="/${post.id}">Try this demo in the article</a></p>`)
         .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
         .replace(/(src|href)="\/(?!\/)/g, `$1="${site!.origin}/`),
     });

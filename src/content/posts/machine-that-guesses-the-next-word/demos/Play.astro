@@ -1,0 +1,33 @@
+---
+/**
+ * A place to try something, set in the flow of the story. Unlike <Demo> it has no title or
+ * instructions: the paragraph before it should already have made the reader want to touch it.
+ *
+ * Colours have one job each in here: blue can be pressed, yellow is Jozo's, green is right.
+ */
+interface Props { /** What it is, for screen readers. */ label: string }
+const { label } = Astro.props;
+---
+<section class="play" aria-label={label}><slot /></section>
+
+<style>
+  .play { margin-block: 2rem; padding: clamp(1.1rem, 4vw, 1.75rem); border-radius: 12px; border: 2px solid var(--line); background: color-mix(in srgb, var(--ink) 4%, var(--paper)); container-type: inline-size; }
+  .play :global(.bars) { display: grid; gap: 0.5rem; align-content: start; }
+  .play :global(.row) { display: grid; grid-template-columns: 6.3rem 1fr 3.4rem; gap: 0.6rem; align-items: center; line-height: 1.4; }
+  .play :global(.track) { height: 1.4rem; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
+  .play :global(.fill) { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--pen-example); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-pen) 35%, transparent); transition: width 0.2s; }
+  .play :global(.value) { text-align: right; font-variant-numeric: tabular-nums; }
+  .play :global(.actions) { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .play :global(.button) { border-color: var(--link); background: var(--link); color: var(--paper); }
+  .play :global(.button:hover) { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .play :global(.button.quiet) { background: transparent; color: var(--link); }
+  .play :global(.button.quiet:hover) { background: color-mix(in srgb, var(--link) 14%, transparent); color: var(--link); }
+  .play :global(.pick) { position: relative; display: inline-block; }
+  .play :global(.pick input) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .play :global(.pick span) { display: grid; align-content: center; height: 100%; min-height: 2.75rem; padding: 0.35rem 0.9rem; border: 2px solid var(--link); border-radius: 6px; background: var(--raised); color: var(--link); font-weight: 600; line-height: 1.3; }
+  .play :global(.pick:hover span) { background: color-mix(in srgb, var(--link) 14%, var(--raised)); }
+  .play :global(.pick :checked + span) { border-color: var(--ink); background: color-mix(in srgb, var(--link) 20%, var(--raised)); color: var(--ink); }
+  .play :global(.pick :focus-visible + span) { outline: 3px solid var(--link); outline-offset: 3px; }
+  .play :global(fieldset) { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .play :global(legend) { padding: 0; margin-bottom: 0.45rem; font-weight: 600; }
+</style>

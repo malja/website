@@ -1,0 +1,144 @@
+---
+/** Shannon's 1951 experiment: one guess per letter. Spaces fill themselves in. */
+const sentences = [
+  'THE KEEPER LIT THE LAMP AND FED THE CAT',
+  'WE MISSED THE LAST TRAIN AND WALKED HOME',
+  'MY NEIGHBOUR SINGS IN THE KITCHEN EVERY MORNING',
+];
+const rows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+---
+<guess-letters data-sentences={JSON.stringify(sentences)}>
+  <noscript><p>This one needs JavaScript.</p></noscript>
+  <div class="board" tabindex="0" role="group" aria-label="Hidden sentence. You can also type your guesses here."></div>
+  <p class="status" aria-live="polite">What is the first letter?</p>
+  <div class="keys">
+    {rows.map((row) => (
+      <div>{[...row].map((k) => <button type="button" data-key={k}>{k}</button>)}</div>
+    ))}
+  </div>
+  <button class="button quiet finish" type="button">Stop and show the rest</button>
+  <div class="result" hidden>
+    <div class="compare">
+      <p><span>You</span><strong class="mine"></strong></p>
+      <span class="track"><span class="fill you"></span></span>
+      <p><span>The reader in 1951</span><strong>69%</strong></p>
+      <span class="track"><span class="fill" style="width:69%"></span></span>
+    </div>
+    <p class="where"></p>
+    <button class="button again" type="button">Try another sentence</button>
+  </div>
+</guess-letters>
+
+<script>
+  class GuessLetters extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const sentences: string[] = JSON.parse(this.dataset.sentences!);
+      const board = $('.board');
+      const status = $('.status');
+      let round = 0;
+      let text = '';
+      let cells: HTMLElement[] = [];
+      /** One entry per character passed so far. Spaces are null, since nobody guesses them. */
+      let hits: (boolean | null)[] = [];
+
+      const start = () => {
+        text = sentences[round % sentences.length]!;
+        hits = [];
+        cells = [];
+        const words = text.split(' ').map((word, i, all) => {
+          const el = document.createElement('span');
+          el.className = 'word';
+          for (const c of i < all.length - 1 ? `${word} ` : word) {
+            const cell = document.createElement('span');
+            cell.className = c === ' ' ? 'cell blank' : 'cell';
+            cells.push(cell);
+            el.append(cell);
+          }
+          return el;
+        });
+        board.replaceChildren(...words);
+        cells[0]!.classList.add('now');
+        status.textContent = 'What is the first letter?';
+        $('.keys').hidden = false;
+        $('.finish').hidden = true;
+        $('.result').hidden = true;
+      };
+
+      const finish = () => {
+        cells.forEach((cell, i) => {
+          cell.classList.remove('now');
+          if (i >= hits.length) cell.textContent = text[i]!;
+        });
+        const share = Math.round((hits.filter(Boolean).length / hits.filter((h) => h !== null).length) * 100);
+        const starts = hits.map((_, i) => i).filter((i) => i === 0 || text[i - 1] === ' ');
+        const rest = hits.map((_, i) => i).filter((i) => hits[i] !== null && !starts.includes(i));
+        const missed = (list: number[]) => list.filter((i) => hits[i] === false).length;
+        $('.mine').textContent = `${share}%`;
+        $('.you').style.width = `${share}%`;
+        $('.where').textContent = `You missed ${missed(starts)} of ${starts.length} word beginnings, and ${missed(rest)} of the ${rest.length} letters after them.`;
+        status.textContent = share > 69 ? 'You beat the 1951 reader.' : share === 69 ? 'A tie with the 1951 reader.' : 'The 1951 reader wins this time.';
+        $('.keys').hidden = true;
+        $('.finish').hidden = true;
+        $('.result').hidden = false;
+      };
+
+      const guess = (key: string) => {
+        const i = hits.length;
+        if (i >= text.length || !$('.result').hidden) return;
+        const right = key === text[i];
+        hits.push(right);
+        cells[i]!.textContent = text[i]!;
+        cells[i]!.classList.remove('now');
+        cells[i]!.classList.add(right ? 'hit' : 'miss');
+        status.textContent = right ? `Yes, ${key}.` : `Not ${key}. It was ${text[i]}.`;
+        if (hits.length === text.length) return finish();
+        if (text[i + 1] === ' ') {
+          hits.push(null);
+          status.textContent += ' On to the next word.';
+        }
+        cells[hits.length]!.classList.add('now');
+        $('.finish').hidden = hits.length < 10;
+      };
+
+      this.querySelectorAll<HTMLElement>('[data-key]').forEach((b) => b.addEventListener('click', () => guess(b.dataset.key!)));
+      this.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const key = e.key.toUpperCase();
+        if (!/^[A-Z]$/.test(key)) return;
+        e.preventDefault();
+        guess(key);
+      });
+      $('.finish').addEventListener('click', finish);
+      $('.again').addEventListener('click', () => {
+        round += 1;
+        start();
+        board.focus({ preventScroll: true });
+      });
+      start();
+    }
+  }
+  customElements.define('guess-letters', GuessLetters);
+</script>
+
+<style>
+  guess-letters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; justify-items: start; }
+  .board { display: flex; flex-wrap: wrap; gap: 0.5rem 0; min-height: 5rem; }
+  guess-letters :global(.word) { display: flex; }
+  guess-letters :global(.cell) { display: grid; place-items: center; width: 1.5rem; height: 2.1rem; margin-right: 2px; border-bottom: 3px solid var(--control); font: 600 1.25rem/1 var(--display); }
+  guess-letters :global(.blank) { width: 0.9rem; border-bottom-color: transparent; }
+  guess-letters :global(.now) { border-color: var(--link); background: color-mix(in srgb, var(--link) 22%, transparent); }
+  guess-letters :global(.hit) { background: var(--pen-try); border-color: var(--pen-try); color: var(--on-pen); }
+  guess-letters :global(.miss) { background: var(--raised); border-color: var(--ink); }
+  .status { margin: 0; font-weight: 600; }
+  .keys { display: grid; gap: 0.35rem; width: 100%; max-width: 32rem; }
+  .keys div { display: flex; justify-content: center; gap: 0.25rem; }
+  .keys button { flex: 0 1 3rem; min-width: 0; height: 2.75rem; padding: 0; border: 2px solid var(--link); border-radius: 5px; background: var(--raised); color: var(--link); font-weight: 600; touch-action: manipulation; }
+  .keys button:hover { background: color-mix(in srgb, var(--link) 14%, var(--raised)); }
+  .result { width: 100%; }
+  .compare p { display: flex; justify-content: space-between; margin: 0 0 0.25rem; }
+  .track { display: block; height: 1.25rem; margin-bottom: 0.9rem; border-radius: 3px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .fill { display: block; height: 100%; border-radius: 3px; background: var(--pen-example); }
+  .fill.you { background: var(--pen-try); }
+  .where { margin: 0 0 1.25rem; }
+</style>

@@ -1,0 +1,108 @@
+---
+/** A picture that gets a little sharper with every press. At some point you simply see it. */
+---
+<cat-squares>
+  <canvas width="384" height="384" role="img" aria-label="A blurry picture made of large squares"></canvas>
+  <div class="side">
+    <p class="count" aria-live="polite"></p>
+    <div class="actions">
+      <button class="button more" type="button">Add more squares</button>
+      <button class="button quiet know" type="button">I know what it is!</button>
+      <button class="button quiet again" type="button" hidden>Start again</button>
+    </div>
+  </div>
+  <div class="strip" hidden></div>
+</cat-squares>
+
+<script>
+  const SIZE = 192; // divides evenly by every step
+  const steps = [2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64];
+
+  /** The full picture: a cat in front of a night sky. */
+  function original() {
+    const canvas = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
+    const c = canvas.getContext('2d', { willReadFrequently: true })!;
+    const shape = (fill: string, path: string) => { c.fillStyle = fill; c.fill(new Path2D(path)); };
+    const dot = (fill: string, x: number, y: number, rx: number, ry = rx) => { c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+    c.fillStyle = '#27407f'; c.fillRect(0, 0, SIZE, SIZE);
+    dot('#ffe9a3', 164, 30, 15);
+    shape('#e2873a', 'M36 192Q34 150 62 140H130Q158 150 156 192Z');
+    shape('#e2873a', 'M44 24L88 58H104L148 24Q158 70 150 100Q140 146 96 146Q52 146 42 100Q34 70 44 24Z');
+    shape('#ffb9b0', 'M53 42L74 60L54 76ZM139 42L118 60L138 76Z');
+    shape('#a9541b', 'M90 50H102L98 78H94ZM74 56L84 52L86 72ZM118 56L108 52L106 72ZM44 96L62 100L45 106ZM148 96L130 100L147 106Z');
+    dot('#fff4e3', 96, 122, 27, 19);
+    dot('#f8f3c4', 72, 94, 13, 12); dot('#f8f3c4', 120, 94, 13, 12);
+    dot('#1b1b2b', 72, 94, 5, 11); dot('#1b1b2b', 120, 94, 5, 11);
+    shape('#d9566b', 'M87 110H105L96 120Z');
+    c.strokeStyle = '#1b1b2b'; c.lineWidth = 3; c.stroke(new Path2D('M96 119V126Q88 134 80 127M96 126Q104 134 112 127'));
+    c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(new Path2D('M66 118L30 110M66 124L28 126M126 118L162 110M126 124L164 126'));
+    return c.getImageData(0, 0, SIZE, SIZE).data;
+  }
+
+  function draw(target: HTMLCanvasElement, data: Uint8ClampedArray, n: number) {
+    const c = target.getContext('2d')!;
+    const side = SIZE / n;
+    const out = target.width / n;
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const sum = [0, 0, 0];
+        for (let j = 0; j < side; j++)
+          for (let i = 0; i < side; i++)
+            for (let k = 0; k < 3; k++) sum[k]! += data[((y * side + j) * SIZE + x * side + i) * 4 + k]!;
+        c.fillStyle = `rgb(${sum.map((s) => Math.round(s / side / side)).join()})`;
+        c.fillRect(Math.floor(x * out), Math.floor(y * out), Math.ceil(out), Math.ceil(out));
+      }
+  }
+
+  class CatSquares extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const canvas = this.querySelector('canvas')!;
+      const data = original();
+      const squares = (i: number) => (steps[i]! ** 2).toLocaleString('en');
+      let at = 0;
+      let seen = false;
+      const show = () => {
+        draw(canvas, data, steps[at]!);
+        $('.count').textContent = seen
+          ? `You saw a cat at ${squares(at)} squares.${at > 0 ? ` At ${squares(at - 1)} you didn't.` : ''}`
+          : `${squares(at)} squares. What is it?`;
+        $('.more').hidden = seen || at === steps.length - 1;
+        $('.know').hidden = seen;
+        $('.again').hidden = !seen;
+        const strip = $('.strip');
+        strip.hidden = !seen;
+        if (!seen) return;
+        const from = Math.max(0, Math.min(at - 2, steps.length - 5));
+        strip.replaceChildren(
+          ...steps.slice(from, from + 5).map((n, i) => {
+            const small = Object.assign(document.createElement('canvas'), { width: 192, height: 192 });
+            draw(small, data, n);
+            if (from + i === at) small.className = 'here';
+            return small;
+          }),
+        );
+      };
+      $('.more').addEventListener('click', () => { at += 1; show(); });
+      $('.know').addEventListener('click', () => { seen = true; show(); });
+      $('.again').addEventListener('click', () => { at = 0; seen = false; show(); });
+      show();
+    }
+  }
+  customElements.define('cat-squares', CatSquares);
+</script>
+
+<style>
+  cat-squares { display: grid; gap: 1.2rem; }
+  cat-squares > canvas { width: min(100%, 18rem); height: auto; border-radius: 8px; }
+  .side { display: grid; gap: 0.8rem; align-content: start; }
+  .count { margin: 0; font: 600 var(--step-2)/1.25 var(--display); }
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+  .strip[hidden] { display: none; }
+  .strip :global(canvas) { width: 100%; height: auto; border-radius: 5px; }
+  .strip :global(.here) { outline: 4px solid var(--pen-try); }
+  @container (min-width: 32rem) {
+    cat-squares { grid-template-columns: 16rem 1fr; }
+    .strip { grid-column: 1 / -1; }
+  }
+</style>

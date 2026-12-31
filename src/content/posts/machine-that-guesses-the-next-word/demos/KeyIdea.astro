@@ -1,0 +1,11 @@
+---
+/** One sentence worth remembering, marked with the pink pen. Use at most once per section. */
+---
+<div class="idea" role="note" aria-label="Key idea"><p><span class="pen"><slot /></span></p></div>
+
+<style>
+  .idea { --pen: var(--pen-idea); margin-block: 2.5rem; }
+  .idea p { margin: 0; font-size: var(--step-2); }
+  .idea .pen { background: var(--pen); color: var(--on-pen); font-weight: 600; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.45; padding: 0.08em 0.3em; }
+  .idea .pen :global(p) { display: inline; }
+</style>

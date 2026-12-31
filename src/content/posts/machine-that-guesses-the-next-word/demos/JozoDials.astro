@@ -1,0 +1,108 @@
+---
+/** Three dials, two sentences. Turn them by hand, or let gradient descent do it. */
+import { tasks, words } from '../lib/dials';
+import Jozo from './Jozo.astro';
+const start = [-1, 1.5, -0.5];
+---
+<jozo-dials data-start={JSON.stringify(start)}>
+  <div class="tasks">
+    {tasks.map((t) => (
+      <div class="task">
+        <p>{t.text} <b></b></p>
+        <span class="track"><span class="fill"></span></span>
+        <small>Should be “{words[t.answer]}”. Jozo is <span class="sure"></span> sure of it.</small>
+      </div>
+    ))}
+  </div>
+  <div class="dials">
+    {start.map((v, i) => <label><span>Dial {i + 1}</span><input type="range" min="-3" max="3" step="0.01" value={v} /></label>)}
+  </div>
+  <Jozo>Both wrong. Turn my dials!</Jozo>
+  <div class="actions">
+    <button class="button quiet learn" type="button">I give up, let Jozo do it</button>
+    <button class="button quiet mix" type="button" hidden>Start again</button>
+  </div>
+</jozo-dials>
+
+<script>
+  import { guess, nudge, tasks, words } from '../lib/dials';
+
+  class JozoDials extends HTMLElement {
+    connectedCallback() {
+      const inputs = [...this.querySelectorAll('input')];
+      const cards = [...this.querySelectorAll('.task')];
+      const say = this.querySelector('.say')!;
+      const learn = this.querySelector<HTMLElement>('.learn')!;
+      const mix = this.querySelector<HTMLElement>('.mix')!;
+      const start: number[] = JSON.parse(this.dataset.start!);
+      let dials = start;
+      let timer = 0;
+
+      const show = (byHand: boolean) => {
+        const sure = tasks.map((t, i) => {
+          const now = guess(t, dials);
+          const best = now.indexOf(Math.max(...now));
+          const word = cards[i]!.querySelector('b')!;
+          word.textContent = words[best]!;
+          word.className = best === t.answer ? 'right' : '';
+          const share = `${Math.round(now[t.answer]! * 100)}%`;
+          cards[i]!.querySelector<HTMLElement>('.fill')!.style.width = share;
+          cards[i]!.querySelector('.sure')!.textContent = share;
+          return now[t.answer]!;
+        });
+        if (!byHand) inputs.forEach((el, i) => (el.value = String(dials[i])));
+        const good = sure.filter((s) => s > 0.8).length;
+        if (byHand) say.textContent = good === 2 ? 'Both right, and I’m sure of it. Nicely done!' : good === 1 ? 'One right. Now the other one, without losing this one!' : 'Not yet. Try another dial.';
+        return Math.min(...sure);
+      };
+      const swap = (done: boolean) => {
+        learn.hidden = done;
+        mix.hidden = !done;
+      };
+      const stop = () => window.clearInterval(timer);
+
+      this.addEventListener('input', () => {
+        stop();
+        dials = inputs.map((el) => el.valueAsNumber);
+        swap(show(true) > 0.8);
+      });
+      learn.addEventListener('click', () => {
+        stop();
+        let steps = 0;
+        say.textContent = 'A tiny bit this way… a tiny bit that way…';
+        timer = window.setInterval(() => {
+          dials = nudge(dials);
+          steps += 1;
+          if (show(false) > 0.9 || steps > 300) {
+            stop();
+            say.textContent = `Got both, after ${steps} little nudges.`;
+            swap(true);
+          }
+        }, 70);
+      });
+      mix.addEventListener('click', () => {
+        stop();
+        dials = start;
+        show(false);
+        say.textContent = 'Both wrong. Turn my dials!';
+        swap(false);
+      });
+      show(false);
+    }
+  }
+  customElements.define('jozo-dials', JozoDials);
+</script>
+
+<style>
+  jozo-dials { display: grid; gap: 1.5rem; }
+  .tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.2rem 2rem; }
+  .task p { margin: 0 0 0.5rem; font: 600 1.25rem/1.4 var(--display); }
+  .task b { padding: 0.05em 0.35em; border-radius: 5px; background: var(--pen-idea); color: var(--on-pen); }
+  .task b:global(.right) { background: var(--pen-try); }
+  .task .track { display: block; height: 0.8rem; }
+  .task .fill { transition: none; }
+  .task small { display: block; margin-top: 0.35rem; font-size: 1rem; line-height: 1.4; }
+  .dials { display: grid; gap: 0.2rem; }
+  .dials label { display: grid; grid-template-columns: 4rem 1fr; align-items: center; gap: 0.75rem; font-weight: 600; }
+  .dials input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--link); cursor: grab; }
+</style>

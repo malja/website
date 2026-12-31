@@ -1,0 +1,66 @@
+---
+/** One quick chef against fifty slow helpers, 200 potatoes each. */
+const sides = [
+  { id: 'chef', name: 'One brilliant chef' },
+  { id: 'crowd', name: 'Fifty slow helpers' },
+];
+---
+<potato-race>
+  <div class="sides">
+    {sides.map((s) => (
+      <div>
+        <p>{s.name}</p>
+        <div class="heap" data-side={s.id} aria-hidden="true">{Array.from({ length: 200 }, () => <i />)}</div>
+        <p class="time" data-time={s.id}>200 potatoes to peel</p>
+      </div>
+    ))}
+  </div>
+  <div class="actions"><button class="button" type="button">Start peeling</button></div>
+  <p class="sr-only" aria-live="polite"></p>
+</potato-race>
+
+<script>
+  class PotatoRace extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      // Milliseconds per round, and potatoes finished in each round.
+      const speeds = { chef: { ms: 40, jobs: 1 }, crowd: { ms: 200, jobs: 50 } };
+      let frame = 0;
+      button.addEventListener('click', () => {
+        cancelAnimationFrame(frame);
+        const began = performance.now();
+        const lanes = (['chef', 'crowd'] as const).map((id) => ({
+          ...speeds[id],
+          heap: [...this.querySelectorAll(`[data-side="${id}"] i`)],
+          time: this.querySelector(`[data-time="${id}"]`)!,
+        }));
+        button.textContent = 'Peel again';
+        const step = (now: number) => {
+          let running = false;
+          for (const lane of lanes) {
+            const total = (lane.heap.length / lane.jobs) * lane.ms;
+            const elapsed = Math.min(total, Math.max(0, now - began));
+            const done = Math.floor(elapsed / lane.ms) * lane.jobs;
+            lane.heap.forEach((p, i) => p.classList.toggle('peeled', i < done));
+            lane.time.textContent = elapsed < total ? `${lane.heap.length - done} to go` : `Done in ${(total / 1000).toFixed(1)} seconds`;
+            if (elapsed < total) running = true;
+          }
+          if (running) frame = requestAnimationFrame(step);
+          else this.querySelector('[aria-live]')!.textContent = 'The helpers finished in 0.8 seconds, the chef in 8 seconds.';
+        };
+        frame = requestAnimationFrame(step);
+      });
+    }
+  }
+  customElements.define('potato-race', PotatoRace);
+</script>
+
+<style>
+  potato-race { display: grid; gap: 1.2rem; }
+  .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.25rem 2rem; }
+  .sides p { margin: 0 0 0.5rem; font-weight: 600; }
+  .heap { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; }
+  i { aspect-ratio: 1.15; border-radius: 48% 52% 45% 55%; background: light-dark(#a5713f, #b98350); }
+  i.peeled { background: var(--pen-example); }
+  .sides .time { margin: 0.5rem 0 0; font-weight: 400; font-variant-numeric: tabular-nums; }
+</style>

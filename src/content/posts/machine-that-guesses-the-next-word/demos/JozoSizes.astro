@@ -1,0 +1,82 @@
+---
+/** Well-known models drawn to scale beside a laptop's memory. One dial takes one byte, so billions of dials = GB. */
+const LAPTOP = 16;
+const models = [
+  { name: 'Gemma 4 12B', by: 'Google', dials: '12 billion dials', size: 12, verdict: 'It fits on one good laptop.' },
+  { name: 'GPT-3', by: 'OpenAI', dials: '175 billion dials', size: 175, verdict: "You'd need 11 of those laptops." },
+  { name: 'GPT-4', by: 'OpenAI', dials: 'About 1,800 billion dials, as far as anyone can guess', size: 1800, verdict: "You'd need more than 100 of those laptops." },
+];
+---
+<jozo-sizes data-models={JSON.stringify(models)} data-laptop={LAPTOP}>
+  <fieldset>
+    <legend>Pick a model</legend>
+    <div class="models">{models.map((m, i) => <label class="pick"><input type="radio" name="sizes" value={i} checked={i === 0} /><span>{m.name}<small>{m.by}</small></span></label>)}</div>
+  </fieldset>
+  <p class="verdict" aria-live="polite">{models[0]!.verdict}</p>
+  <svg viewBox="0 0 100 100" role="img" aria-label="The model drawn to scale beside the memory of a laptop">
+    <rect class="model" /><rect class="laptop" />
+  </svg>
+  <p class="key"><span><i class="m"></i><span class="dials">{models[0]!.dials}</span></span><span><i class="l"></i>All the memory of a good laptop</span></p>
+</jozo-sizes>
+
+<script>
+  class JozoSizes extends HTMLElement {
+    connectedCallback() {
+      const models: { dials: string; size: number; verdict: string }[] = JSON.parse(this.dataset.models!);
+      const laptop = Number(this.dataset.laptop);
+      const svg = this.querySelector('svg')!;
+      const [model, home] = [...svg.querySelectorAll('rect')] as [SVGRectElement, SVGRectElement];
+      let frame = 0;
+      let now = models[0]!.size;
+
+      /** Areas are to scale. The view zooms out so that the larger square always fills it. */
+      const draw = (size: number) => {
+        // The smaller square goes on top.
+        if (svg.lastElementChild !== (size > laptop ? home : model)) svg.append(size > laptop ? home : model);
+        const unit = 96 / Math.sqrt(Math.max(size, laptop));
+        for (const [rect, area] of [[model, size], [home, laptop]] as const) {
+          const side = Math.sqrt(area) * unit;
+          rect.setAttribute('x', '2');
+          rect.setAttribute('y', String(98 - side));
+          rect.setAttribute('width', String(side));
+          rect.setAttribute('height', String(side));
+        }
+      };
+      this.addEventListener('change', () => {
+        cancelAnimationFrame(frame);
+        const next = models[Number(this.querySelector<HTMLInputElement>(':checked')!.value)]!;
+        this.querySelector('.dials')!.textContent = next.dials;
+        this.querySelector('.verdict')!.textContent = next.verdict;
+        const from = now;
+        const began = performance.now();
+        const long = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1100;
+        const step = (t: number) => {
+          const p = Math.min(1, Math.max(0, (t - began) / long));
+          const ease = p * p * (3 - 2 * p);
+          now = from * (next.size / from) ** ease;
+          draw(now);
+          if (p < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+      });
+      draw(now);
+    }
+  }
+  customElements.define('jozo-sizes', JozoSizes);
+</script>
+
+<style>
+  jozo-sizes { display: grid; gap: 1.1rem; }
+  .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.6rem; }
+  .models .pick { display: block; }
+  .models small { display: block; font-size: 1rem; font-weight: 400; }
+  .verdict { margin: 0; font: 600 var(--step-2)/1.25 var(--display); }
+  svg { width: min(100%, 20rem); }
+  .model { fill: var(--pen-example); }
+  .laptop { fill: #3b4168; stroke: var(--ink); stroke-width: 1; }
+  .key { display: grid; gap: 0.3rem; margin: 0; }
+  .key > span { display: flex; align-items: center; gap: 0.6rem; }
+  .key i { flex: none; width: 1.1rem; height: 1.1rem; border-radius: 2px; }
+  .key .m { background: var(--pen-example); box-shadow: inset 0 0 0 1px var(--control); }
+  .key .l { background: #3b4168; border: 1px solid var(--ink); }
+</style>
